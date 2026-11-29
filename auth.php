@@ -6,32 +6,47 @@ declare(strict_types=1);
 |--------------------------------------------------------------------------
 | VELKORAN - AUTHENTICATION AND AUTHORIZATION
 |--------------------------------------------------------------------------
-| Authentication is verified using Supabase Auth.
-| No PHP file-based sessions are used.
-|
-| Required:
-| - config.php
-| - PHP cURL extension
-|
-| Roles must be stored in trusted Supabase app_metadata.
-| Never trust user_metadata or browser-supplied roles.
+| Supabase Auth with HttpOnly cookies and bearer-token support.
 */
 
 require_once __DIR__ . '/config.php';
 
-/**
- * Read the Authorization bearer token.
- */
+function auth_set_cookie(
+    string $name,
+    string $value,
+    int $expires
+): bool {
+    return setcookie($name, $value, [
+        'expires' => $expires,
+        'path' => '/',
+        'secure' => true,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+}
+
+function auth_clear_cookies(): void
+{
+    foreach ([
+        'velkoran_access_token',
+        'velkoran_refresh_token'
+    ] as $name) {
+        setcookie($name, '', [
+            'expires' => time() - 3600,
+            'path' => '/',
+            'secure' => true,
+            'httponly' => true,
+            'samesite' => 'Lax'
+        ]);
+    }
+}
+
 function auth_bearer_token(): ?string
 {
-    $header = '';
+    $header = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
 
-    if (isset($_SERVER['HTTP_AUTHORIZATION'])) {
-        $header = trim($_SERVER['HTTP_AUTHORIZATION']);
-    } elseif (function_exists('getallheaders')) {
-        $headers = getallheaders();
-
-        foreach ($headers as $name => $value) {
+    if ($header === '' && function_exists('getallheaders')) {
+        foreach (getallheaders() as $name => $value) {
             if (strtolower($name) === 'authorization') {
                 $header = trim($value);
                 break;
@@ -39,17 +54,169 @@ function auth_bearer_token(): ?string
         }
     }
 
-    if (!preg_match('/^Bearer\s+([A-Za-z0-9._~+\/=-]+)$/i', $header, $matches)) {
-        return null;
+    if (
+        preg_match(
+            '/^Bearer\s+([A-Za-z0-9._~+\/=-]+)$/i',
+            trim($header),
+            $matches
+        )
+    ) {
+        return $matches[1];
     }
 
-    return $matches[1];
+    return null;
+}
+
+function auth_access_token(): ?string
+{
+    $bearer = auth_bearer_token();
+
+    if ($bearer !== null) {
+        return $bearer;
+    }
+
+    $cookie = $_COOKIE['velkoran_access_token'] ?? null;
+
+    return is_string($cookie) && $cookie !== ''
+        ? $cookie
+        : null;
 }
 
 /**
- * Verify the access token with Supabase Auth.
- *
- * Returns the verified user record or null.
+ * Make a server-to-Supabase Auth request.
+ */
+function auth_supabase_request(
+    string $endpoint,
+    array $payload = [],
+    bool $post = false
+): array {
+    if (
+        !supabase_configured() ||
+        !extension_loaded('curl')
+    ) {
+        return [
+            'ok' => false,
+            'status' => 0,
+            'data' => null
+        ];
+    }
+
+    $curl = curl_init(
+        SUPABASE_URL . $endpoint
+    );
+
+    if ($curl === false) {
+        return [
+            'ok' => false,
+            'status' => 0,
+            'data' => null
+        ];
+    }
+
+    $options = [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER => [
+            'apikey: ' . SUPABASE_PUBLISHABLE_KEY,
+            'Content-Type: application/json',
+            'Accept: application/json'
+        ],
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 10,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2
+    ];
+
+    if ($post) {
+        $options[CURLOPT_POST] = true;
+        $options[CURLOPT_POSTFIELDS] = json_encode(
+            $payload,
+            JSON_THROW_ON_ERROR
+        );
+    }
+
+    curl_setopt_array($curl, $options);
+
+    $response = curl_exec($curl);
+    $status = (int) curl_getinfo(
+        $curl,
+        CURLINFO_HTTP_CODE
+    );
+
+    curl_close($curl);
+
+    if ($response === false) {
+        return [
+            'ok' => false,
+            'status' => $status,
+            'data' => null
+        ];
+    }
+
+    $data = json_decode($response, true);
+
+    return [
+        'ok' => $status >= 200 && $status < 300,
+        'status' => $status,
+        'data' => is_array($data) ? $data : null
+    ];
+}
+
+/**
+ * Refresh an expired access token using the refresh token.
+ */
+function auth_refresh_access_token(): ?string
+{
+    $refreshToken = $_COOKIE['velkoran_refresh_token'] ?? '';
+
+    if (!is_string($refreshToken) || $refreshToken === '') {
+        return null;
+    }
+
+    $result = auth_supabase_request(
+        '/auth/v1/token?grant_type=refresh_token',
+        [
+            'refresh_token' => $refreshToken
+        ],
+        true
+    );
+
+    $data = $result['data'];
+
+    if (
+        !$result['ok'] ||
+        !is_array($data) ||
+        empty($data['access_token']) ||
+        empty($data['refresh_token'])
+    ) {
+        auth_clear_cookies();
+        return null;
+    }
+
+    $accessToken = (string) $data['access_token'];
+    $newRefreshToken = (string) $data['refresh_token'];
+
+    $expiresIn = max(
+        60,
+        (int) ($data['expires_in'] ?? 3600)
+    );
+
+    auth_set_cookie(
+        'velkoran_access_token',
+        $accessToken,
+        time() + $expiresIn
+    );
+
+    auth_set_cookie(
+        'velkoran_refresh_token',
+        $newRefreshToken,
+        time() + (30 * 24 * 60 * 60)
+    );
+
+    return $accessToken;
+}
+
+/**
+ * Verify the current user's access token with Supabase.
  */
 function auth_current_user(): ?array
 {
@@ -63,68 +230,51 @@ function auth_current_user(): ?array
     $checked = true;
 
     if (!supabase_configured()) {
-        error_log('VELKORAN: Supabase Auth configuration is missing.');
+        error_log('VELKORAN: Auth configuration is unavailable.');
         return null;
     }
 
-    if (!extension_loaded('curl')) {
-        error_log('VELKORAN: PHP cURL extension is unavailable.');
-        return null;
-    }
-
-    $token = auth_bearer_token();
+    $token = auth_access_token();
 
     if ($token === null) {
         return null;
     }
 
-    $url = SUPABASE_URL . '/auth/v1/user';
-
-    $curl = curl_init($url);
-
-    if ($curl === false) {
-        return null;
-    }
-
-    curl_setopt_array($curl, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_HTTPGET => true,
-        CURLOPT_HTTPHEADER => [
-            'apikey: ' . SUPABASE_PUBLISHABLE_KEY,
-            'Authorization: Bearer ' . $token,
-            'Accept: application/json'
+    $result = auth_supabase_request(
+        '/auth/v1/user',
+        [
+            'access_token' => $token
         ],
-        CURLOPT_CONNECTTIMEOUT => 5,
-        CURLOPT_TIMEOUT => 10,
-        CURLOPT_SSL_VERIFYPEER => true,
-        CURLOPT_SSL_VERIFYHOST => 2
-    ]);
+        true
+    );
 
-    $response = curl_exec($curl);
-    $statusCode = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+    if (!$result['ok'] && isset($_COOKIE['velkoran_refresh_token'])) {
+        $token = auth_refresh_access_token();
 
-    if ($response === false) {
-        error_log('VELKORAN: Supabase Auth request failed.');
-        curl_close($curl);
+        if ($token !== null) {
+            $result = auth_supabase_request(
+                '/auth/v1/user',
+                [
+                    'access_token' => $token
+                ],
+                true
+            );
+        }
+    }
+
+    if (!$result['ok'] || !is_array($result['data'])) {
         return null;
     }
 
-    curl_close($curl);
-
-    if ($statusCode !== 200) {
-        return null;
-    }
-
-    $user = json_decode($response, true);
+    $user = $result['data'];
 
     if (
-        !is_array($user) ||
         empty($user['id']) ||
-        !filter_var($user['id'], FILTER_VALIDATE_REGEXP, [
-            'options' => [
-                'regexp' => '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i'
-            ]
-        ])
+        !is_string($user['id']) ||
+        !preg_match(
+            '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i',
+            $user['id']
+        )
     ) {
         return null;
     }
@@ -134,9 +284,6 @@ function auth_current_user(): ?array
     return $cachedUser;
 }
 
-/**
- * Return the authenticated user's ID.
- */
 function auth_user_id(): ?string
 {
     $user = auth_current_user();
@@ -145,10 +292,8 @@ function auth_user_id(): ?string
 }
 
 /**
- * Return a trusted server-managed application role.
- *
- * Expected examples:
- * user, admin, police
+ * Only trust server-managed app_metadata.
+ * Never read roles from user_metadata.
  */
 function auth_user_role(): string
 {
@@ -166,20 +311,13 @@ function auth_user_role(): string
 
     $role = strtolower(trim($role));
 
-    $allowedRoles = [
-        'user',
-        'admin',
-        'police'
-    ];
-
-    return in_array($role, $allowedRoles, true)
-        ? $role
-        : 'user';
+    return in_array(
+        $role,
+        ['user', 'admin', 'police'],
+        true
+    ) ? $role : 'user';
 }
 
-/**
- * Require a verified login.
- */
 function auth_require_user(): array
 {
     $user = auth_current_user();
@@ -194,9 +332,6 @@ function auth_require_user(): array
     return $user;
 }
 
-/**
- * Require one of the specified trusted roles.
- */
 function auth_require_role(array $allowedRoles): array
 {
     $user = auth_require_user();
@@ -210,7 +345,7 @@ function auth_require_role(array $allowedRoles): array
 
     if (!in_array($role, $allowedRoles, true)) {
         app_json_response(
-            app_response(false, 'You are not authorized to access this resource.'),
+            app_response(false, 'Access denied.'),
             403
         );
     }
@@ -218,26 +353,27 @@ function auth_require_role(array $allowedRoles): array
     return $user;
 }
 
-/**
- * Require administrator access.
- */
 function auth_require_admin(): array
 {
     return auth_require_role(['admin']);
 }
 
-/**
- * Require police access.
- */
 function auth_require_police(): array
 {
     return auth_require_role(['police']);
 }
 
-/**
- * Require administrator or police access.
- */
 function auth_require_authorized_responder(): array
 {
     return auth_require_role(['admin', 'police']);
+}
+
+/**
+ * Log out by clearing local authentication cookies.
+ * Call the Supabase logout endpoint as well when implementing
+ * the logout page.
+ */
+function auth_logout_cookies(): void
+{
+    auth_clear_cookies();
 }
