@@ -1,3 +1,4 @@
+
 <?php
 declare(strict_types=1);
 
@@ -9,48 +10,59 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080808">
-<meta name="description" content="VELKORAN - Connected people safety platform. Emergency alerts, GPS location and smart safety technology.">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#274245">
+    <meta name="description" content="VELKORAN is a personal safety platform with emergency SOS, nearby safety, safe rides, live maps and Guardian AI.">
 
-<title>VELKORAN | Your Safety. Our Priority.</title>
+    <title>VELKORAN | Your Safety. Your Control.</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<!-- NAVIGATION -->
-<header class="navbar">
-    <div class="container nav-inner">
+<div class="site-background">
+    <div class="background-glow glow-one"></div>
+    <div class="background-glow glow-two"></div>
+    <div class="background-grid"></div>
+</div>
 
-        <a href="index.php" class="logo">
-            <span class="logo-icon">V</span>
-            VELKORAN
+<!-- NAVIGATION -->
+
+<header class="main-header">
+    <div class="nav-container">
+
+        <a href="index.php" class="brand">
+            <span class="brand-symbol">V</span>
+            <span class="brand-name">VELKORAN<span class="brand-dot">.</span></span>
         </a>
 
-        <nav class="nav-links" id="navLinks">
-            <a href="#home">HOME</a>
-            <a href="#features">FEATURES</a>
-            <a href="#emergency">EMERGENCY</a>
-            <a href="#location">LIVE MAP</a>
-            <a href="#drone">DRONE</a>
-            <a href="#download">DOWNLOAD</a>
+        <nav class="desktop-nav" id="desktopNav">
+            <a href="index.php" class="nav-link active">Home</a>
+            <a href="#platform" class="nav-link">Platform</a>
+            <a href="nearby-safety.php" class="nav-link">Nearby Safety</a>
+            <a href="safe-ride.php" class="nav-link">Safe Ride</a>
+            <a href="live-map.php" class="nav-link">Live Map</a>
+            <a href="about.php" class="nav-link">About</a>
         </nav>
 
         <div class="nav-actions">
-            <a href="login.php" class="nav-btn">LOGIN</a>
-            <a href="register.php" class="nav-btn primary">GET STARTED</a>
-            <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
+            <a href="login.php" class="nav-login">Sign In</a>
+            <a href="register.php" class="nav-register">Get Started <span>↗</span></a>
+
+            <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Open navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
         </div>
 
     </div>
@@ -58,596 +70,433 @@ if (empty($_SESSION['csrf_token'])) {
 
 <main>
 
-<!-- HERO SECTION -->
-<section class="hero" id="home">
-    <div class="container hero-grid">
+    <!-- HERO SECTION -->
+
+    <section class="hero-section">
 
         <div class="hero-content">
 
-            <div class="hero-badge">
-                <span class="live-dot"></span>
-                CONNECTED PEOPLE SAFETY PLATFORM
+            <div class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                PERSONAL SAFETY. REIMAGINED.
             </div>
 
             <h1>
-                YOUR SAFETY.
-                <span class="gradient-text">OUR PRIORITY.</span>
+                Your Safety.
+                <span class="hero-highlight">Your Control.</span>
             </h1>
 
-            <p class="hero-copy">
-                A smarter approach to personal safety. Send emergency alerts,
-                share your location and connect with emergency support through
-                one integrated safety platform.
+            <p class="hero-description">
+                One connected platform for personal protection.
+                Access emergency assistance, discover nearby safe places,
+                monitor journeys and stay connected with your guardians.
             </p>
 
             <div class="hero-actions">
-                <button class="btn btn-red" id="heroSOS">
-                    🚨 ACTIVATE SOS
-                </button>
+                <a href="sos.php" class="primary-button">
+                    <span class="button-pulse"></span>
+                    <span>OPEN EMERGENCY SOS</span>
+                    <span class="button-arrow">↗</span>
+                </a>
 
-                <a href="#features" class="btn btn-outline">
-                    EXPLORE FEATURES ↗
+                <a href="#platform" class="secondary-button">
+                    Explore Platform <span>↓</span>
                 </a>
             </div>
 
-            <p class="hero-note">
-                Emergency support starts with quick communication.
-                Always contact official emergency services when immediate
-                assistance is needed.
-            </p>
-
-        </div>
-
-        <!-- ANIMATED SOS -->
-        <div class="sos-stage">
-
-            <div class="orbit one"></div>
-            <div class="orbit two"></div>
-            <div class="orbit three"></div>
-            <div class="sos-halo"></div>
-
-            <button class="sos-button" id="mainSOS">
-                <strong>SOS</strong>
-                <span>EMERGENCY</span>
-            </button>
-
-            <div class="sos-caption">
-                <b>ONE TAP.</b> START YOUR EMERGENCY ALERT.
+            <div class="hero-trust">
+                <span class="trust-icon">✦</span>
+                <span>Technology designed around personal safety</span>
             </div>
 
         </div>
 
-    </div>
-</section>
+        <div class="hero-visual">
 
-<!-- PLATFORM STATUS -->
-<div class="status-strip">
-    <div class="container status-grid">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="orbit orbit-three"></div>
 
-        <div class="status-item">
-            <div class="status-icon">⌖</div>
+            <div class="hero-glass-card">
+
+                <div class="hero-card-top">
+                    <span class="status-indicator"></span>
+                    <span>SAFETY CONTROL CENTER</span>
+                    <span class="hero-card-menu">•••</span>
+                </div>
+
+                <div class="hero-sos-container">
+                    <div class="hero-sos-ring ring-one"></div>
+                    <div class="hero-sos-ring ring-two"></div>
+
+                    <a href="sos.php" class="hero-sos-button" aria-label="Open emergency SOS">
+                        <span class="sos-symbol">SOS</span>
+                        <span class="sos-subtitle">EMERGENCY</span>
+                    </a>
+                </div>
+
+                <div class="hero-card-bottom">
+                    <div>
+                        <span class="mini-label">YOUR SAFETY</span>
+                        <strong>Starts here.</strong>
+                    </div>
+                    <span class="hero-card-icon">↗</span>
+                </div>
+
+            </div>
+
+            <div class="floating-card floating-card-top">
+                <span class="floating-icon">⌖</span>
+                <div>
+                    <strong>Live Location</strong>
+                    <small>GPS-enabled tools</small>
+                </div>
+            </div>
+
+            <div class="floating-card floating-card-bottom">
+                <span class="floating-icon">✧</span>
+                <div>
+                    <strong>Guardian AI</strong>
+                    <small>Smart safety assistance</small>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FEATURE INTRO -->
+
+    <section class="intro-strip">
+        <div class="intro-strip-item">
+            <span class="intro-number">01</span>
+            <span>Emergency Support</span>
+        </div>
+
+        <div class="intro-strip-item">
+            <span class="intro-number">02</span>
+            <span>Journey Protection</span>
+        </div>
+
+        <div class="intro-strip-item">
+            <span class="intro-number">03</span>
+            <span>Intelligent Assistance</span>
+        </div>
+
+        <div class="intro-strip-item">
+            <span class="intro-number">04</span>
+            <span>Location Awareness</span>
+        </div>
+    </section>
+
+    <!-- PLATFORM FEATURES -->
+
+    <section class="platform-section section-padding" id="platform">
+
+        <div class="section-heading">
             <div>
-                <strong>LOCATION SHARING</strong>
-                <small>GPS-based location capture</small>
+                <span class="section-kicker">THE VELKORAN ECOSYSTEM</span>
+                <h2>Safety, in every direction.</h2>
             </div>
-        </div>
-
-        <div class="status-item">
-            <div class="status-icon">◉</div>
-            <div>
-                <strong>EMERGENCY ALERTS</strong>
-                <small>Connected safety workflow</small>
-            </div>
-        </div>
-
-        <div class="status-item">
-            <div class="status-icon">✦</div>
-            <div>
-                <strong>SMART TECHNOLOGY</strong>
-                <small>Integrated safety tools</small>
-            </div>
-        </div>
-
-    </div>
-</div>
-
-<!-- FEATURES -->
-<section id="features">
-    <div class="container">
-
-        <div class="section-tag">PLATFORM CAPABILITIES</div>
-
-        <h2 class="section-title">
-            Safety powered by
-            <span class="gradient-text">technology.</span>
-        </h2>
-
-        <p class="section-desc">
-            VELKORAN brings together essential safety tools in one connected
-            platform, designed to make emergency communication simpler.
-        </p>
-
-        <div class="features-grid">
-
-            <article class="feature-card reveal">
-                <div class="feature-icon">🚨</div>
-                <h3>Instant SOS Alert</h3>
-                <p>
-                    Initiate emergency alerts and prepare location details
-                    for secure submission.
-                </p>
-            </article>
-
-            <article class="feature-card reveal">
-                <div class="feature-icon">📍</div>
-                <h3>Live GPS Location</h3>
-                <p>
-                    Capture device coordinates and share location information
-                    through the emergency workflow.
-                </p>
-            </article>
-
-            <article class="feature-card reveal">
-                <div class="feature-icon">📳</div>
-                <h3>Shake SOS</h3>
-                <p>
-                    Motion-based emergency activation with a confirmation
-                    step to reduce accidental alerts.
-                </p>
-            </article>
-
-            <article class="feature-card reveal">
-                <div class="feature-icon">🤖</div>
-                <h3>AI Safety Assistant</h3>
-                <p>
-                    Access safety guidance and useful information through
-                    the VELKORAN assistant.
-                </p>
-            </article>
-
-            <article class="feature-card reveal">
-                <div class="feature-icon">🗺️</div>
-                <h3>Interactive Maps</h3>
-                <p>
-                    View captured coordinates and open your location
-                    through map services.
-                </p>
-            </article>
-
-            <article class="feature-card reveal">
-                <div class="feature-icon">🚁</div>
-                <h3>Drone Integration</h3>
-                <p>
-                    Explore aerial observation and GPS-based drone
-                    safety technology.
-                </p>
-            </article>
-
-        </div>
-    </div>
-</section>
-
-<!-- EMERGENCY CONTACTS -->
-<section class="emergency-section" id="emergency">
-    <div class="container emergency-grid">
-
-        <div>
-
-            <div class="section-tag">IMPORTANT CONTACTS</div>
-
-            <h2 class="section-title">
-                Help should never be
-                <span class="gradient-text">far away.</span>
-            </h2>
-
-            <p class="section-desc">
-                Keep official emergency contact numbers accessible.
-                For immediate danger, contact the appropriate emergency service.
-            </p>
-
-            <div class="emergency-list">
-
-                <div class="emergency-row">
-                    <div>
-                        <span>National Emergency Number</span>
-                        <small>Emergency response</small>
-                    </div>
-                    <a href="tel:112" class="call-link">112 ↗</a>
-                </div>
-
-                <div class="emergency-row">
-                    <div>
-                        <span>Ambulance</span>
-                        <small>Medical emergency</small>
-                    </div>
-                    <a href="tel:108" class="call-link">108 ↗</a>
-                </div>
-
-                <div class="emergency-row">
-                    <div>
-                        <span>Police</span>
-                        <small>Police assistance</small>
-                    </div>
-                    <a href="tel:100" class="call-link">100 ↗</a>
-                </div>
-
-                <div class="emergency-row">
-                    <div>
-                        <span>Fire and Rescue</span>
-                        <small>Fire emergency</small>
-                    </div>
-                    <a href="tel:101" class="call-link">101 ↗</a>
-                </div>
-
-                <div class="emergency-row">
-                    <div>
-                        <span>Women Helpline</span>
-                        <small>Women in distress</small>
-                    </div>
-                    <a href="tel:1091" class="call-link">1091 ↗</a>
-                </div>
-
-            </div>
-        </div>
-
-        <div class="emergency-side reveal">
-            <div class="feature-icon">🛡️</div>
-
-            <h3>Prepared for emergencies.</h3>
 
             <p>
-                VELKORAN is designed to help users initiate safety alerts,
-                share location information and access emergency resources.
-                It does not replace official emergency services.
+                Explore connected safety tools built to help you
+                prepare, navigate and respond to difficult situations.
             </p>
-
-            <a href="#location" class="btn btn-red">
-                OPEN LOCATION TOOLS ↗
-            </a>
         </div>
 
-    </div>
-</section>
+        <div class="feature-grid">
 
-<!-- LOCATION MAP -->
-<section id="location">
-    <div class="container">
+            <a href="sos.php" class="feature-card feature-card-large">
+                <div class="feature-card-top">
+                    <span class="feature-icon">✳</span>
+                    <span class="feature-number">01 / EMERGENCY</span>
+                </div>
 
-        <div class="section-tag">LOCATION SERVICES</div>
+                <div class="feature-card-content">
+                    <h3>Emergency SOS</h3>
+                    <p>
+                        Prepare an emergency alert with your personal
+                        details, emergency description and GPS location.
+                    </p>
+                    <span class="feature-link">Open SOS <span>↗</span></span>
+                </div>
 
-        <h2 class="section-title">
-            Know your
-            <span class="gradient-text">location.</span>
-        </h2>
-
-        <p class="section-desc">
-            Allow location access to capture your current coordinates.
-        </p>
-
-        <div class="map-box">
-
-            <iframe
-                id="mapFrame"
-                title="VELKORAN location map"
-                loading="lazy"
-                src="https://www.openstreetmap.org/export/embed.html?bbox=76.8%2C8.0%2C80.4%2C13.5&layer=mapnik">
-            </iframe>
-
-            <div class="map-overlay">
-                <b>LOCATION MAP</b>
-                <br>
-                <span id="mapStatus">
-                    Waiting for location permission
-                </span>
-            </div>
-
-        </div>
-
-        <div class="map-actions">
-
-            <button class="btn btn-red" id="getLocation">
-                ⌖ GET MY LOCATION
-            </button>
-
-            <a
-                href="https://www.openstreetmap.org"
-                target="_blank"
-                rel="noopener"
-                class="btn btn-outline">
-                OPEN MAP ↗
+                <div class="feature-decoration sos-decoration">SOS</div>
             </a>
 
-        </div>
-
-        <p class="section-desc" id="coordinates">
-            Coordinates have not been captured.
-        </p>
-
-    </div>
-</section>
-
-<!-- HOW TO USE -->
-<section id="how">
-    <div class="container">
-
-        <div class="section-tag">SIMPLE PROCESS</div>
-
-        <h2 class="section-title">
-            How <span class="gradient-text">VELKORAN</span> works.
-        </h2>
-
-        <p class="section-desc">
-            A simple workflow designed to make emergency communication easier.
-        </p>
-
-        <div class="steps-grid">
-
-            <article class="step-card reveal">
-                <div class="step-no">01</div>
-                <h3>Open VELKORAN</h3>
-                <p>Access the platform and open the emergency interface.</p>
-            </article>
-
-            <article class="step-card reveal">
-                <div class="step-no">02</div>
-                <h3>Activate SOS</h3>
-                <p>Confirm an emergency alert when you need assistance.</p>
-            </article>
-
-            <article class="step-card reveal">
-                <div class="step-no">03</div>
-                <h3>Share Location</h3>
-                <p>Allow GPS access so your coordinates can be included.</p>
-            </article>
-
-            <article class="step-card reveal">
-                <div class="step-no">04</div>
-                <h3>Seek Assistance</h3>
-                <p>Contact official emergency services and follow instructions.</p>
-            </article>
-
-        </div>
-    </div>
-</section>
-
-<!-- DRONE -->
-<section class="drone-section" id="drone">
-    <div class="container drone-grid">
-
-        <div class="drone-art reveal">
-            <div class="drone-ring"></div>
-            <div class="drone-symbol">🚁</div>
-        </div>
-
-        <div>
-
-            <div class="section-tag">
-                ADVANCED SAFETY TECHNOLOGY
-            </div>
-
-            <h2 class="section-title">
-                Introducing the
-                <span class="gradient-text">VELKORAN Drone.</span>
-            </h2>
-
-            <p class="section-desc">
-                An integrated drone-assisted safety concept designed to
-                extend situational awareness through aerial observation
-                and GPS-based location information.
-            </p>
-
-            <div class="drone-points">
-
-                <div class="drone-point">
-                    <i>✦</i>
-                    Aerial observation using an onboard camera.
+            <a href="nearby-safety.php" class="feature-card">
+                <div class="feature-card-top">
+                    <span class="feature-icon">⌖</span>
+                    <span class="feature-number">02 / DISCOVER</span>
                 </div>
 
-                <div class="drone-point">
-                    <i>✦</i>
-                    GPS coordinates for location awareness.
+                <div class="feature-card-content">
+                    <h3>Nearby Safety</h3>
+                    <p>
+                        Discover nearby police stations, hospitals,
+                        pharmacies and other useful safety locations.
+                    </p>
+                    <span class="feature-link">Explore Nearby <span>↗</span></span>
+                </div>
+            </a>
+
+            <a href="safe-ride.php" class="feature-card">
+                <div class="feature-card-top">
+                    <span class="feature-icon">↗</span>
+                    <span class="feature-number">03 / JOURNEY</span>
                 </div>
 
-                <div class="drone-point">
-                    <i>✦</i>
-                    Potential integration with the VELKORAN platform.
+                <div class="feature-card-content">
+                    <h3>Safe Ride</h3>
+                    <p>
+                        Plan journeys, share trip information with
+                        trusted guardians and monitor your arrival time.
+                    </p>
+                    <span class="feature-link">Plan a Journey <span>↗</span></span>
+                </div>
+            </a>
+
+            <a href="live-map.php" class="feature-card">
+                <div class="feature-card-top">
+                    <span class="feature-icon">◎</span>
+                    <span class="feature-number">04 / LOCATION</span>
                 </div>
 
-                <div class="drone-point">
-                    <i>✦</i>
-                    An additional safety technology for emergency awareness.
+                <div class="feature-card-content">
+                    <h3>Live Satellite Map</h3>
+                    <p>
+                        View geographic surroundings, explore locations
+                        and use supported satellite map layers.
+                    </p>
+                    <span class="feature-link">Open Live Map <span>↗</span></span>
+                </div>
+            </a>
+
+            <a href="guardian-ai.php" class="feature-card feature-card-highlight">
+                <div class="feature-card-top">
+                    <span class="feature-icon">✧</span>
+                    <span class="feature-number">05 / INTELLIGENCE</span>
                 </div>
 
-            </div>
+                <div class="feature-card-content">
+                    <h3>Guardian AI</h3>
+                    <p>
+                        An intelligent safety assistant for guidance,
+                        emergency preparation and helpful information.
+                    </p>
+                    <span class="feature-link">Meet Guardian AI <span>↗</span></span>
+                </div>
+
+                <div class="feature-decoration ai-decoration">AI</div>
+            </a>
+
+            <a href="fake-call.php" class="feature-card">
+                <div class="feature-card-top">
+                    <span class="feature-icon">◉</span>
+                    <span class="feature-number">06 / PERSONAL</span>
+                </div>
+
+                <div class="feature-card-content">
+                    <h3>Fake Call</h3>
+                    <p>
+                        Schedule a simulated incoming call with
+                        customizable caller details and ringtone.
+                    </p>
+                    <span class="feature-link">Set Up Fake Call <span>↗</span></span>
+                </div>
+            </a>
+
+            <a href="drone.php" class="feature-card">
+                <div class="feature-card-top">
+                    <span class="feature-icon">⌁</span>
+                    <span class="feature-number">07 / AERIAL SAFETY</span>
+                </div>
+
+                <div class="feature-card-content">
+                    <h3>Drone Safety</h3>
+                    <p>
+                        Explore the VELKORAN drone safety concept
+                        and its supported monitoring capabilities.
+                    </p>
+                    <span class="feature-link">Explore Drone <span>↗</span></span>
+                </div>
+            </a>
+
+            <a href="history.php" class="feature-card">
+                <div class="feature-card-top">
+                    <span class="feature-icon">◷</span>
+                    <span class="feature-number">08 / YOUR ACCOUNT</span>
+                </div>
+
+                <div class="feature-card-content">
+                    <h3>Safety History</h3>
+                    <p>
+                        Access your account's emergency records
+                        and previously submitted safety requests.
+                    </p>
+                    <span class="feature-link">View History <span>↗</span></span>
+                </div>
+            </a>
 
         </div>
-    </div>
-</section>
 
-<!-- APK DOWNLOAD -->
-<section id="download">
-    <div class="container">
+    </section>
 
-        <div class="section-tag">MOBILE EXPERIENCE</div>
+    <!-- HOW IT WORKS -->
 
-        <h2 class="section-title">
-            Safety in your
-            <span class="gradient-text">pocket.</span>
-        </h2>
+    <section class="how-section section-padding">
 
-        <p class="section-desc">
-            Access VELKORAN from your mobile device.
-        </p>
+        <div class="how-panel">
 
-        <div class="app-card reveal">
-
-            <div>
-                <h3>Download the VELKORAN APK</h3>
-
+            <div class="how-heading">
+                <span class="section-kicker">SIMPLE. CONNECTED. ACCESSIBLE.</span>
+                <h2>Your safety journey<br>starts with three steps.</h2>
                 <p>
-                    Use the Android application to access the mobile
-                    experience. Install APK files only from a trusted source.
+                    A simple way to access your personal safety tools
+                    whenever you need them.
                 </p>
             </div>
 
-            <a
-                href="downloads/velkoran.apk"
-                class="btn btn-red"
-                download>
-                ↓ DOWNLOAD APK
-            </a>
+            <div class="steps-list">
+
+                <div class="step-item">
+                    <span class="step-number">01</span>
+                    <div>
+                        <h3>Create your account</h3>
+                        <p>Register and set up your personal safety profile.</p>
+                    </div>
+                </div>
+
+                <div class="step-item">
+                    <span class="step-number">02</span>
+                    <div>
+                        <h3>Set up your safety tools</h3>
+                        <p>Explore guardians, location settings and emergency preferences.</p>
+                    </div>
+                </div>
+
+                <div class="step-item">
+                    <span class="step-number">03</span>
+                    <div>
+                        <h3>Access help when needed</h3>
+                        <p>Use SOS, nearby safety, Safe Ride and other available tools.</p>
+                    </div>
+                </div>
+
+            </div>
 
         </div>
-    </div>
-</section>
+
+    </section>
+
+    <!-- DRONE FEATURE -->
+
+    <section class="drone-section section-padding">
+
+        <div class="drone-content">
+            <span class="section-kicker">AERIAL SAFETY TECHNOLOGY</span>
+
+            <h2>Safety beyond<br>the ground.</h2>
+
+            <p>
+                Discover the VELKORAN drone initiative, designed to
+                explore aerial monitoring, location awareness and
+                technology-assisted safety operations.
+            </p>
+
+            <a href="drone.php" class="secondary-button">
+                Explore Drone Technology <span>↗</span>
+            </a>
+        </div>
+
+        <div class="drone-visual">
+            <div class="drone-orbit"></div>
+            <div class="drone-orbit drone-orbit-two"></div>
+            <div class="drone-center">✧</div>
+            <span class="drone-coordinate">AERIAL TECHNOLOGY</span>
+        </div>
+
+    </section>
+
+    <!-- FINAL CTA -->
+
+    <section class="final-cta-section">
+        <div class="final-cta">
+            <span class="section-kicker">TAKE CONTROL OF YOUR SAFETY</span>
+
+            <h2>Be prepared.<br><span>Stay connected.</span></h2>
+
+            <p>
+                Create your VELKORAN account and explore
+                the personal safety platform.
+            </p>
+
+            <div class="final-cta-actions">
+                <a href="register.php" class="primary-button">
+                    Create Your Account <span>↗</span>
+                </a>
+
+                <a href="sos.php" class="cta-sos-link">
+                    Open Emergency SOS →
+                </a>
+            </div>
+        </div>
+    </section>
 
 </main>
 
 <!-- FOOTER -->
-<footer>
-    <div class="container">
 
-        <div class="footer-grid">
+<footer class="main-footer">
 
-            <div class="footer-about">
+    <div class="footer-main">
 
-                <a href="index.php" class="logo">
-                    <span class="logo-icon">V</span>
-                    VELKORAN
-                </a>
+        <div class="footer-brand">
+            <a href="index.php" class="brand">
+                <span class="brand-symbol">V</span>
+                <span class="brand-name">VELKORAN<span class="brand-dot">.</span></span>
+            </a>
 
-                <p>
-                    A connected people-safety platform built to make
-                    emergency communication and location awareness
-                    more accessible.
-                </p>
-
-            </div>
-
-            <div class="footer-col">
-                <h4>EXPLORE</h4>
-                <a href="#features">Features</a>
-                <a href="#location">Location Services</a>
-                <a href="#drone">Drone Technology</a>
-                <a href="#download">Download App</a>
-            </div>
-
-            <div class="footer-col">
-                <h4>ACCOUNT</h4>
-                <a href="login.php">Login</a>
-                <a href="register.php">Create Account</a>
-                <a href="#emergency">Emergency Contacts</a>
-            </div>
-
+            <p>
+                Your Safety. Your Control.
+                A connected approach to personal safety technology.
+            </p>
         </div>
 
-        <div class="footer-bottom">
+        <div class="footer-column">
+            <h4>Platform</h4>
+            <a href="sos.php">Emergency SOS</a>
+            <a href="nearby-safety.php">Nearby Safety</a>
+            <a href="safe-ride.php">Safe Ride</a>
+            <a href="live-map.php">Live Map</a>
+        </div>
 
-            <span>
-                © <?php echo date('Y'); ?> VELKORAN. All rights reserved.
-            </span>
+        <div class="footer-column">
+            <h4>Technology</h4>
+            <a href="guardian-ai.php">Guardian AI</a>
+            <a href="fake-call.php">Fake Call</a>
+            <a href="drone.php">Drone Safety</a>
+        </div>
 
-            <span>YOUR SAFETY. OUR PRIORITY.</span>
-
+        <div class="footer-column">
+            <h4>Account</h4>
+            <a href="login.php">Sign In</a>
+            <a href="register.php">Create Account</a>
+            <a href="profile.php">My Profile</a>
+            <a href="about.php">About VELKORAN</a>
         </div>
 
     </div>
+
+    <div class="footer-bottom">
+        <span>© <?php echo date('Y'); ?> VELKORAN. All rights reserved.</span>
+        <span>Built for a safer connected world.</span>
+    </div>
+
 </footer>
 
-<!-- FLOATING CHATBOT -->
-<button
-    class="chat-launch"
-    id="chatLaunch"
-    aria-label="Open safety assistant">
-    ✦
-</button>
-
-<div class="chat-window" id="chatWindow">
-
-    <div class="chat-head">
-        <strong>✦ VELKORAN SAFETY ASSISTANT</strong>
-        <button id="chatClose" aria-label="Close chatbot">×</button>
-    </div>
-
-    <div class="chat-messages" id="chatMessages">
-
-        <div class="chat-msg">
-            Hello! Welcome to VELKORAN. I can help you understand
-            the safety platform. For an actual emergency, call 112.
-        </div>
-
-    </div>
-
-    <form class="chat-form" id="chatForm">
-
-        <input
-            id="chatInput"
-            placeholder="Ask something..."
-            autocomplete="off"
-            required>
-
-        <button type="submit">➤</button>
-
-    </form>
-
-</div>
-
-<!-- SOS CONFIRMATION -->
-<div class="modal" id="sosModal">
-
-    <div class="modal-card">
-
-        <div class="modal-icon">🚨</div>
-
-        <h2>Emergency SOS</h2>
-
-        <p>
-            Do you want to prepare an emergency alert?
-            Your device may ask permission to access your location.
-            For immediate danger, call 112.
-        </p>
-
-        <p id="locationMessage"></p>
-
-        <div class="modal-buttons">
-
-            <button class="modal-cancel" id="cancelSOS">
-                CANCEL
-            </button>
-
-            <button class="modal-confirm" id="confirmSOS">
-                CONFIRM SOS
-            </button>
-
-        </div>
-
-    </div>
-
-</div>
-
-<!-- SOS SUBMISSION FORM -->
-<form id="sosForm" action="sos.php" method="POST" hidden>
-
-    <input
-        type="hidden"
-        name="csrf_token"
-        value="<?php echo htmlspecialchars(
-            $_SESSION['csrf_token'],
-            ENT_QUOTES,
-            'UTF-8'
-        ); ?>">
-
-    <input type="hidden" name="latitude" id="sosLatitude">
-    <input type="hidden" name="longitude" id="sosLongitude">
-
-    <input
-        type="hidden"
-        name="message"
-        value="Emergency SOS alert from VELKORAN">
-
-</form>
-
-<script src="script.js" defer></script>
+<script src="script.js"></script>
 
 </body>
 </html>
