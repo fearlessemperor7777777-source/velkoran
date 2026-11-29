@@ -1,547 +1,358 @@
 
+/* ==========================================================
+   VELKORAN — INTERACTIVE WEBSITE
+   Homepage JavaScript
+   ========================================================== */
+
 "use strict";
 
-/* =========================================================
-   VELKORAN - MAIN WEBSITE JAVASCRIPT
-   ========================================================= */
-
-/* ELEMENTS */
-
-const menuToggle = document.getElementById("menuToggle");
-const navLinks = document.getElementById("navLinks");
-
-const mainSOS = document.getElementById("mainSOS");
-const heroSOS = document.getElementById("heroSOS");
-const sosModal = document.getElementById("sosModal");
-const cancelSOS = document.getElementById("cancelSOS");
-const confirmSOS = document.getElementById("confirmSOS");
-
-const locationMessage = document.getElementById("locationMessage");
-const coordinates = document.getElementById("coordinates");
-const mapStatus = document.getElementById("mapStatus");
-const mapFrame = document.getElementById("mapFrame");
-
-const getLocationButton = document.getElementById("getLocation");
-
-const sosLatitude = document.getElementById("sosLatitude");
-const sosLongitude = document.getElementById("sosLongitude");
-const sosForm = document.getElementById("sosForm");
-
-/* STATE */
-
-let currentLatitude = null;
-let currentLongitude = null;
-
-let lastShakeTime = 0;
-let shakeEnabled = false;
-let lastShake = { x: 0, y: 0, z: 0 };
-
-let locationRequestInProgress = false;
-
-/* =========================================================
-   1. MOBILE NAVIGATION
-   ========================================================= */
-
-if (menuToggle && navLinks) {
-    menuToggle.addEventListener("click", () => {
-        const isOpen = navLinks.classList.toggle("open");
-
-        menuToggle.setAttribute(
-            "aria-expanded",
-            String(isOpen)
-        );
-    });
-
-    navLinks.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", () => {
-            navLinks.classList.remove("open");
-            menuToggle.setAttribute("aria-expanded", "false");
-        });
-    });
-}
-
-/* =========================================================
-   2. SCROLL REVEAL ANIMATIONS
-   ========================================================= */
-
-const revealElements = document.querySelectorAll(".reveal");
-
-if ("IntersectionObserver" in window) {
-    const revealObserver = new IntersectionObserver(
-        entries => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add("visible");
-                    revealObserver.unobserve(entry.target);
-                }
-            });
-        },
-        {
-            threshold: 0.12
-        }
-    );
-
-    revealElements.forEach(element => {
-        revealObserver.observe(element);
-    });
-} else {
-    revealElements.forEach(element => {
-        element.classList.add("visible");
-    });
-}
-
-/* =========================================================
-   3. GPS LOCATION
-   ========================================================= */
-
-function updateLocationDisplay(latitude, longitude) {
-    currentLatitude = latitude;
-    currentLongitude = longitude;
-
-    if (coordinates) {
-        coordinates.textContent =
-            "Latitude: " + latitude.toFixed(6) +
-            " | Longitude: " + longitude.toFixed(6);
-    }
-
-    if (mapStatus) {
-        mapStatus.textContent = "GPS coordinates captured";
-    }
-
-    if (mapFrame) {
-        mapFrame.src =
-            "https://www.openstreetmap.org/export/embed.html?marker=" +
-            encodeURIComponent(latitude + "," + longitude) +
-            "&zoom=16";
-    }
-}
-
-function getCurrentLocation() {
-    return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) {
-            reject(
-                new Error("Your browser does not support GPS location.")
-            );
-            return;
-        }
-
-        navigator.geolocation.getCurrentPosition(
-            position => {
-                const latitude = position.coords.latitude;
-                const longitude = position.coords.longitude;
-
-                updateLocationDisplay(latitude, longitude);
-
-                resolve({
-                    latitude,
-                    longitude
-                });
-            },
-
-            error => {
-                let message = "Unable to access your location.";
-
-                if (error.code === 1) {
-                    message = "Location permission was denied.";
-                } else if (error.code === 2) {
-                    message = "Your location is unavailable.";
-                } else if (error.code === 3) {
-                    message = "Location request timed out.";
-                }
-
-                reject(new Error(message));
-            },
-
-            {
-                enableHighAccuracy: true,
-                timeout: 15000,
-                maximumAge: 0
-            }
-        );
-    });
-}
-
-/* LOCATION BUTTON */
-
-if (getLocationButton) {
-    getLocationButton.addEventListener("click", async () => {
-        if (locationRequestInProgress) return;
-
-        locationRequestInProgress = true;
-        getLocationButton.disabled = true;
-        getLocationButton.textContent = "GETTING LOCATION...";
-
-        if (mapStatus) {
-            mapStatus.textContent = "Requesting GPS permission...";
-        }
-
-        try {
-            await getCurrentLocation();
-        } catch (error) {
-            if (mapStatus) {
-                mapStatus.textContent = error.message;
-            }
-
-            if (coordinates) {
-                coordinates.textContent = error.message;
-            }
-        } finally {
-            locationRequestInProgress = false;
-            getLocationButton.disabled = false;
-            getLocationButton.textContent = "⌖ GET MY LOCATION";
-        }
-    });
-}
-
-/* =========================================================
-   4. SOS CONFIRMATION MODAL
-   ========================================================= */
-
-function openSOSModal() {
-    if (!sosModal) return;
-
-    if (locationMessage) {
-        locationMessage.textContent = "";
-    }
-
-    if (confirmSOS) {
-        confirmSOS.disabled = false;
-        confirmSOS.textContent = "CONFIRM SOS";
-    }
-
-    sosModal.classList.add("show");
-    document.body.style.overflow = "hidden";
-}
-
-function closeSOSModal() {
-    if (!sosModal) return;
-
-    sosModal.classList.remove("show");
-    document.body.style.overflow = "";
-}
-
-if (mainSOS) {
-    mainSOS.addEventListener("click", openSOSModal);
-}
-
-if (heroSOS) {
-    heroSOS.addEventListener("click", openSOSModal);
-}
-
-if (cancelSOS) {
-    cancelSOS.addEventListener("click", closeSOSModal);
-}
-
-/* Click outside modal to close */
-
-if (sosModal) {
-    sosModal.addEventListener("click", event => {
-        if (event.target === sosModal) {
-            closeSOSModal();
-        }
-    });
-}
-
-/* =========================================================
-   5. SOS SUBMISSION
-   ========================================================= */
-
-if (confirmSOS) {
-    confirmSOS.addEventListener("click", async () => {
-        if (locationRequestInProgress) return;
-
-        locationRequestInProgress = true;
-
-        confirmSOS.disabled = true;
-        confirmSOS.textContent = "GETTING LOCATION...";
-
-        if (locationMessage) {
-            locationMessage.textContent =
-                "Please allow GPS access.";
-        }
-
-        try {
-            const location = await getCurrentLocation();
-
-            if (sosLatitude) {
-                sosLatitude.value = location.latitude;
-            }
-
-            if (sosLongitude) {
-                sosLongitude.value = location.longitude;
-            }
-
-            if (locationMessage) {
-                locationMessage.textContent =
-                    "Location captured. Preparing emergency alert...";
-            }
-
-            if (sosForm) {
-                sosForm.requestSubmit();
-            } else {
-                throw new Error("SOS form is unavailable.");
-            }
-
-        } catch (error) {
-            if (locationMessage) {
-                locationMessage.textContent =
-                    error.message +
-                    " If you are in immediate danger, call 112.";
-            }
-
-            confirmSOS.disabled = false;
-            confirmSOS.textContent = "RETRY LOCATION";
-
-        } finally {
-            locationRequestInProgress = false;
-        }
-    });
-}
-
-/* =========================================================
-   6. SHAKE SOS
-   ========================================================= */
-
-function handleMotion(event) {
-    if (!shakeEnabled) return;
-
-    const acceleration = event.accelerationIncludingGravity;
-
-    if (!acceleration) return;
-
-    const x = acceleration.x || 0;
-    const y = acceleration.y || 0;
-    const z = acceleration.z || 0;
-
-    const difference =
-        Math.abs(x - lastShake.x) +
-        Math.abs(y - lastShake.y) +
-        Math.abs(z - lastShake.z);
-
-    lastShake = { x, y, z };
-
-    const now = Date.now();
-
-    if (
-        difference > 28 &&
-        now - lastShakeTime > 4000
-    ) {
-        lastShakeTime = now;
-        openSOSModal();
-    }
-}
-
-async function enableShakeSOS() {
-    if (typeof DeviceMotionEvent === "undefined") {
-        alert("Motion detection is not supported by this device.");
-        return false;
-    }
-
-    if (
-        typeof DeviceMotionEvent.requestPermission === "function"
-    ) {
-        try {
-            const permission =
-                await DeviceMotionEvent.requestPermission();
-
-            if (permission !== "granted") {
-                alert("Motion permission was not granted.");
-                return false;
-            }
-
-        } catch (error) {
-            alert("Unable to request motion permission.");
-            return false;
-        }
-    }
-
-    if (!shakeEnabled) {
-        shakeEnabled = true;
-
-        window.addEventListener(
-            "devicemotion",
-            handleMotion
-        );
-    }
-
-    alert(
-        "Shake SOS enabled for this session. " +
-        "Shake your phone to open the SOS confirmation."
-    );
-
-    return true;
-}
-
-/*
- * Temporary activation function.
- * We will add a visible Shake SOS settings control later.
- */
-window.enableShakeSOS = enableShakeSOS;
-
-/* =========================================================
-   7. CHATBOT
-   ========================================================= */
-
-const chatLaunch = document.getElementById("chatLaunch");
-const chatWindow = document.getElementById("chatWindow");
-const chatClose = document.getElementById("chatClose");
-const chatMessages = document.getElementById("chatMessages");
-
-const chatForm = document.getElementById("chatForm");
-const chatInput = document.getElementById("chatInput");
-
-if (chatLaunch && chatWindow) {
-    chatLaunch.addEventListener("click", () => {
-        chatWindow.classList.toggle("open");
-
-        if (chatWindow.classList.contains("open") && chatInput) {
-            chatInput.focus();
-        }
-    });
-}
-
-if (chatClose && chatWindow) {
-    chatClose.addEventListener("click", () => {
-        chatWindow.classList.remove("open");
-    });
-}
-
-/* Add chatbot message */
-
-function addChatMessage(message, type = "") {
-    if (!chatMessages) return;
-
-    const messageElement = document.createElement("div");
-
-    messageElement.className = "chat-msg " + type;
-
-    // Use textContent to avoid inserting unsafe HTML.
-    messageElement.textContent = message;
-
-    chatMessages.appendChild(messageElement);
-
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-}
-
-/* Basic FAQ assistant */
-
-function getBotReply(message) {
-    const question = message.toLowerCase();
-
-    if (
-        question.includes("sos") ||
-        question.includes("emergency")
-    ) {
-        return (
-            "Use the SOS button and confirm the alert. " +
-            "For immediate emergency assistance in India, call 112."
-        );
-    }
-
-    if (
-        question.includes("location") ||
-        question.includes("gps") ||
-        question.includes("map")
-    ) {
-        return (
-            "Open the Live Map section and select Get My Location. " +
-            "Your browser will request location permission."
-        );
-    }
-
-    if (question.includes("drone")) {
-        return (
-            "The VELKORAN drone concept includes aerial observation " +
-            "and GPS-based location awareness."
-        );
-    }
-
-    if (
-        question.includes("apk") ||
-        question.includes("download")
-    ) {
-        return (
-            "Visit the Download section to access the Android application link."
-        );
-    }
-
-    if (question.includes("shake")) {
-        return (
-            "Shake SOS uses device motion permission. " +
-            "It must be enabled on a supported mobile browser."
-        );
-    }
-
-    if (
-        question.includes("help") ||
-        question.includes("contact")
-    ) {
-        return (
-            "For national emergency assistance in India, call 112. " +
-            "You can find additional numbers in the Emergency section."
-        );
-    }
-
-    return (
-        "I can help with SOS, GPS location, maps, Shake SOS, " +
-        "drone features and APK downloads. What would you like to know?"
-    );
-}
-
-/* Chat form */
-
-if (chatForm) {
-    chatForm.addEventListener("submit", event => {
-        event.preventDefault();
-
-        const message = chatInput.value.trim();
-
-        if (!message) return;
-
-        addChatMessage(message, "user");
-
-        chatInput.value = "";
-
-        setTimeout(() => {
-            addChatMessage(getBotReply(message));
-        }, 350);
-    });
-}
-
-/* =========================================================
-   8. KEYBOARD ACCESSIBILITY
-   ========================================================= */
-
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-        closeSOSModal();
-
-        if (chatWindow) {
-            chatWindow.classList.remove("open");
-        }
-
-        if (navLinks) {
-            navLinks.classList.remove("open");
-        }
-
-        if (menuToggle) {
-            menuToggle.setAttribute("aria-expanded", "false");
-        }
-    }
-});
-
-/* =========================================================
-   9. INITIALIZATION
-   ========================================================= */
-
 document.addEventListener("DOMContentLoaded", () => {
-    console.log("VELKORAN website interface initialized.");
 
-    console.log(
-        "GPS: Available when browser permission is granted."
+    /* ------------------------------------------------------
+       1. MOBILE NAVIGATION
+    ------------------------------------------------------ */
+
+    const menuButton = document.getElementById("mobileMenuButton");
+    const navigation = document.getElementById("desktopNav");
+
+    if (menuButton && navigation) {
+
+        menuButton.setAttribute("aria-expanded", "false");
+
+        menuButton.addEventListener("click", () => {
+
+            const isOpen = navigation.classList.toggle("open");
+
+            menuButton.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+
+            menuButton.setAttribute(
+                "aria-label",
+                isOpen ? "Close navigation" : "Open navigation"
+            );
+
+        });
+
+        // Close menu after selecting a navigation link.
+        navigation.querySelectorAll("a").forEach(link => {
+
+            link.addEventListener("click", () => {
+
+                navigation.classList.remove("open");
+
+                menuButton.setAttribute("aria-expanded", "false");
+                menuButton.setAttribute("aria-label", "Open navigation");
+
+            });
+
+        });
+
+        // Close menu when clicking outside it.
+        document.addEventListener("click", event => {
+
+            if (
+                !navigation.contains(event.target) &&
+                !menuButton.contains(event.target)
+            ) {
+
+                navigation.classList.remove("open");
+
+                menuButton.setAttribute("aria-expanded", "false");
+                menuButton.setAttribute("aria-label", "Open navigation");
+
+            }
+
+        });
+
+        // Close menu with Escape.
+        document.addEventListener("keydown", event => {
+
+            if (event.key === "Escape") {
+
+                navigation.classList.remove("open");
+
+                menuButton.setAttribute("aria-expanded", "false");
+                menuButton.setAttribute("aria-label", "Open navigation");
+
+            }
+
+        });
+
+    }
+
+
+    /* ------------------------------------------------------
+       2. HEADER SCROLL EFFECT
+    ------------------------------------------------------ */
+
+    const header = document.querySelector(".main-header");
+
+    function updateHeader() {
+
+        if (!header) return;
+
+        if (window.scrollY > 35) {
+
+            header.classList.add("header-scrolled");
+
+        } else {
+
+            header.classList.remove("header-scrolled");
+
+        }
+
+    }
+
+    window.addEventListener("scroll", updateHeader, {
+        passive: true
+    });
+
+    updateHeader();
+
+
+    /* ------------------------------------------------------
+       3. SCROLL REVEAL ANIMATIONS
+    ------------------------------------------------------ */
+
+    const revealElements = document.querySelectorAll(
+        ".section-heading, .feature-card, .how-panel, " +
+        ".drone-content, .drone-visual, .final-cta, " +
+        ".intro-strip-item, .hero-content, .hero-visual"
     );
 
-    console.log(
-        "Shake SOS: Enable through window.enableShakeSOS()."
+    const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+
+        revealElements.forEach(element => {
+            element.classList.add("visible");
+        });
+
+    } else {
+
+        revealElements.forEach((element, index) => {
+
+            element.classList.add("reveal");
+
+            if (element.classList.contains("feature-card")) {
+
+                element.style.transitionDelay =
+                    `${(index % 3) * 90}ms`;
+
+            }
+
+        });
+
+        const revealObserver = new IntersectionObserver(
+            (entries, observer) => {
+
+                entries.forEach(entry => {
+
+                    if (entry.isIntersecting) {
+
+                        entry.target.classList.add("visible");
+
+                        observer.unobserve(entry.target);
+
+                    }
+
+                });
+
+            },
+            {
+                threshold: 0.12,
+                rootMargin: "0px 0px -35px 0px"
+            }
+        );
+
+        revealElements.forEach(element => {
+            revealObserver.observe(element);
+        });
+
+    }
+
+
+    /* ------------------------------------------------------
+       4. FEATURE CARD POINTER EFFECT
+    ------------------------------------------------------ */
+
+    const featureCards = document.querySelectorAll(".feature-card");
+
+    const canUsePointerEffect =
+        window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+        !reduceMotion;
+
+    if (canUsePointerEffect) {
+
+        featureCards.forEach(card => {
+
+            card.addEventListener("pointermove", event => {
+
+                const rect = card.getBoundingClientRect();
+
+                const x = event.clientX - rect.left;
+                const y = event.clientY - rect.top;
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const rotateX = ((centerY - y) / centerY) * 2.5;
+                const rotateY = ((x - centerX) / centerX) * 2.5;
+
+                card.style.transform =
+                    `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
+
+            });
+
+            card.addEventListener("pointerleave", () => {
+
+                card.style.transform = "";
+
+            });
+
+        });
+
+    }
+
+
+    /* ------------------------------------------------------
+       5. ACTIVE NAVIGATION LINK
+    ------------------------------------------------------ */
+
+    const sections = document.querySelectorAll(
+        "#platform, .how-section, .drone-section"
     );
+
+    const navLinks = document.querySelectorAll(
+        ".desktop-nav .nav-link"
+    );
+
+    if ("IntersectionObserver" in window && sections.length > 0) {
+
+        const sectionObserver = new IntersectionObserver(
+            entries => {
+
+                entries.forEach(entry => {
+
+                    if (!entry.isIntersecting) return;
+
+                    navLinks.forEach(link => {
+                        link.classList.remove("active");
+                    });
+
+                    const sectionId = entry.target.id;
+
+                    const matchingLink = document.querySelector(
+                        `.desktop-nav a[href="#${sectionId}"]`
+                    );
+
+                    if (matchingLink) {
+                        matchingLink.classList.add("active");
+                    }
+
+                });
+
+            },
+            {
+                threshold: 0.35
+            }
+        );
+
+        sections.forEach(section => {
+            sectionObserver.observe(section);
+        });
+
+    }
+
+
+    /* ------------------------------------------------------
+       6. SMOOTH INTERNAL NAVIGATION
+    ------------------------------------------------------ */
+
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+
+        link.addEventListener("click", event => {
+
+            const targetId = link.getAttribute("href");
+
+            if (!targetId || targetId === "#") return;
+
+            const target = document.querySelector(targetId);
+
+            if (!target) return;
+
+            event.preventDefault();
+
+            target.scrollIntoView({
+                behavior: reduceMotion ? "auto" : "smooth",
+                block: "start"
+            });
+
+        });
+
+    });
+
+
+    /* ------------------------------------------------------
+       7. BUTTON CLICK FEEDBACK
+    ------------------------------------------------------ */
+
+    const actionButtons = document.querySelectorAll(
+        ".primary-button, .secondary-button, .nav-register"
+    );
+
+    actionButtons.forEach(button => {
+
+        button.addEventListener("pointerdown", () => {
+
+            button.classList.add("button-pressed");
+
+        });
+
+        const releaseButton = () => {
+
+            button.classList.remove("button-pressed");
+
+        };
+
+        button.addEventListener("pointerup", releaseButton);
+        button.addEventListener("pointerleave", releaseButton);
+
+    });
+
+
+    /* ------------------------------------------------------
+       8. ACCESSIBILITY
+    ------------------------------------------------------ */
+
+    // Make keyboard focus visible.
+    document.addEventListener("keydown", event => {
+
+        if (event.key === "Tab") {
+
+            document.body.classList.add("keyboard-navigation");
+
+        }
+
+    });
+
+    document.addEventListener("pointerdown", () => {
+
+        document.body.classList.remove("keyboard-navigation");
+
+    });
+
+
+    /* ------------------------------------------------------
+       9. PAGE INITIALIZATION
+    ------------------------------------------------------ */
+
+    document.documentElement.classList.add("js-enabled");
+
+    console.log("VELKORAN interactive homepage initialized.");
+
 });
