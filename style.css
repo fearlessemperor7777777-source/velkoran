@@ -1349,3 +1349,23 @@ button, input, textarea, select {
         transition-duration: .01ms !important;
     }
 }
+
+/* JAVASCRIPT INTERACTION DETAILS */
+
+.header-scrolled {
+    background: rgba(16, 36, 38, 0.94);
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.18);
+}
+
+.button-pressed {
+    transform: scale(0.97) !important;
+}
+
+.keyboard-navigation :focus-visible {
+    outline: 3px solid var(--cream);
+    outline-offset: 5px;
+}
+
+.js-enabled .reveal {
+    will-change: opacity, transform;
+}
